@@ -29,7 +29,7 @@ export const commonLabels = {
 } as const;
 
 export const authLabels = {
-  invalidCredentials: 'E-mail ou senha inválidos',
+  invalidCredentials: 'E-mail ou senha incorretos.',
 } as const;
 
 export const cakeCardLabels = {
