@@ -7,11 +7,11 @@ import {
   IonSelectOption,
   IonTextarea,
   IonToggle,
-  useIonRouter,
   useIonToast,
+  useIonViewWillEnter,
 } from '@ionic/react';
-import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import AppButton from '../../../components/AppButton';
 import AppHeader from '../../../components/AppHeader';
@@ -41,10 +41,10 @@ interface ProductFormContentProps {
   cake?: Cake;
   sizes: CakeSize[];
   categories: CakeCategory[];
+  onDone: () => void;
 }
 
-function ProductFormContent({ cake, sizes, categories }: ProductFormContentProps): React.JSX.Element {
-  const router = useIonRouter();
+function ProductFormContent({ cake, sizes, categories, onDone }: ProductFormContentProps): React.JSX.Element {
   const [presentToast] = useIonToast();
   const { saveCake, isSaving, errorMessage: saveErrorMessage } = useSaveCake();
 
@@ -63,11 +63,7 @@ function ProductFormContent({ cake, sizes, categories }: ProductFormContentProps
   };
 
   const goBackToList = (): void => {
-    if (router.canGoBack()) {
-      router.goBack();
-    } else {
-      router.push(appRoutes.adminProducts, 'back');
-    }
+    onDone();
   };
 
   const handleSubmit = async (): Promise<void> => {
@@ -147,7 +143,10 @@ function ProductFormContent({ cake, sizes, categories }: ProductFormContentProps
               aria-label={sizeLabels.fullName(size.name, size.description)}
               placeholder={productFormLabels.pricePlaceholder}
               value={formValues.prices[size.id]}
-              onIonInput={(event) => updatePrice(size.id, event.detail.value ?? '')}
+              onIonInput={(event) => {
+                const sanitized = (event.detail.value ?? '').replace(/[^0-9.,]/g, '');
+                updatePrice(size.id, sanitized);
+              }}
             >
               <span slot="start">{productFormLabels.currency}</span>
             </IonInput>
@@ -196,18 +195,32 @@ function ProductFormContent({ cake, sizes, categories }: ProductFormContentProps
 
 const ProductForm: React.FC = () => {
   const { cakeId } = useParams<{ cakeId?: string }>();
+  const navigate = useNavigate();
   const cakeDetail = useAdminCakeDetail(cakeId);
   const options = useCakeOptions();
+  const [enterKey, setEnterKey] = useState(0);
+  const contentRef = useRef<HTMLIonContentElement>(null);
+
+  useIonViewWillEnter(() => {
+    setEnterKey((k) => k + 1);
+    cakeDetail.reload();
+    options.reload();
+    void contentRef.current?.scrollToTop(0);
+  });
 
   const retryLoading = (): void => {
     cakeDetail.reload();
     options.reload();
   };
 
+  const handleDone = (): void => {
+    navigate(appRoutes.adminProducts, { replace: true });
+  };
+
   return (
     <IonPage>
       <AppHeader menuId={mainMenuId} variant="admin" title={adminLabels.panelTitle} />
-      <IonContent>
+      <IonContent ref={contentRef}>
         <div className="product-form">
           <IonRouterLink className="product-form__back" routerLink={appRoutes.adminProducts} routerDirection="back">
             {productFormLabels.backToList}
@@ -221,10 +234,11 @@ const ProductForm: React.FC = () => {
             onRetry={retryLoading}
           >
             <ProductFormContent
-              key={cakeDetail.cake?.id ?? 'new'}
+              key={cakeDetail.cake?.id ?? `new-${enterKey}`}
               cake={cakeDetail.cake ?? undefined}
               sizes={options.sizes}
               categories={options.categories}
+              onDone={handleDone}
             />
           </DataState>
         </div>

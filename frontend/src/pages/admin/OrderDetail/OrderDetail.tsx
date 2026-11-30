@@ -9,7 +9,7 @@ import {
   useIonToast,
 } from '@ionic/react';
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import AppButton from '../../../components/AppButton';
 import AppHeader from '../../../components/AppHeader';
@@ -36,7 +36,7 @@ import { buildWhatsAppUrl } from '../../../utils/whatsApp';
 
 import './OrderDetail.css';
 
-function OrderDetailContent({ order }: { order: Order }): React.JSX.Element {
+function OrderDetailContent({ order, onDone }: { order: Order; onDone: () => void }): React.JSX.Element {
   const [status, setStatus] = useState<OrderStatus>(order.status);
   const [internalNotes, setInternalNotes] = useState(order.internalNotes);
   const { saveOrder, isSaving, errorMessage } = useUpdateOrder();
@@ -46,13 +46,13 @@ function OrderDetailContent({ order }: { order: Order }): React.JSX.Element {
   const save = async (nextStatus: OrderStatus): Promise<void> => {
     const savedOrder = await saveOrder(order.id, { status: nextStatus, internalNotes });
     if (savedOrder) {
-      setStatus(savedOrder.status);
       void presentToast({
         message: orderDetailLabels.savedMessage,
         duration: 2000,
         position: 'bottom',
         color: 'success',
       });
+      onDone();
     }
   };
 
@@ -147,14 +147,14 @@ function OrderDetailContent({ order }: { order: Order }): React.JSX.Element {
             {errorMessage}
           </p>
         )}
+        <AppButton variant="secondary" expand="block" disabled={isSaving} onClick={() => void save(status)}>
+          {isSaving ? orderDetailLabels.saving : orderDetailLabels.saveChanges}
+        </AppButton>
         {status !== 'cancelled' && (
           <AppButton variant="danger" expand="block" disabled={isSaving} onClick={confirmCancel}>
             {orderDetailLabels.cancelOrder}
           </AppButton>
         )}
-        <AppButton variant="secondary" expand="block" disabled={isSaving} onClick={() => void save(status)}>
-          {isSaving ? orderDetailLabels.saving : orderDetailLabels.saveChanges}
-        </AppButton>
       </SectionCard>
     </>
   );
@@ -162,7 +162,12 @@ function OrderDetailContent({ order }: { order: Order }): React.JSX.Element {
 
 const OrderDetail: React.FC = () => {
   const { orderId = '' } = useParams<{ orderId: string }>();
+  const navigate = useNavigate();
   const { order, isLoading, errorMessage, reload } = useOrderDetail(orderId);
+
+  const handleDone = (): void => {
+    navigate(appRoutes.adminOrders, { replace: true });
+  };
 
   return (
     <IonPage>
@@ -180,7 +185,7 @@ const OrderDetail: React.FC = () => {
             emptyMessage={commonLabels.notFound}
             onRetry={reload}
           >
-            {order && <OrderDetailContent key={order.id} order={order} />}
+            {order && <OrderDetailContent key={order.id} order={order} onDone={handleDone} />}
           </DataState>
         </div>
       </IonContent>

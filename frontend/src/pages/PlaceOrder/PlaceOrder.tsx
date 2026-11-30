@@ -188,7 +188,20 @@ const PlaceOrder: React.FC = () => {
                 aria-label={placeOrderLabels.phoneLabel}
                 placeholder={placeOrderLabels.phonePlaceholder}
                 value={formValues.customerPhone}
-                onIonInput={(event) => updateField('customerPhone', event.detail.value ?? '')}
+                onIonInput={(event) => {
+                  const digits = (event.detail.value ?? '').replace(/\D/g, '').slice(0, 11);
+                  let masked = digits;
+                  if (digits.length > 10) {
+                    masked = `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+                  } else if (digits.length > 6) {
+                    masked = `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+                  } else if (digits.length > 2) {
+                    masked = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+                  } else if (digits.length > 0) {
+                    masked = `(${digits}`;
+                  }
+                  updateField('customerPhone', masked);
+                }}
               />
             </FormField>
 
