@@ -26,18 +26,24 @@ ionic serve
 Com `VITE_USE_MOCKS=true` (padrão do `.env.example`), o app roda sem back-end.
 Se não tiver o Ionic CLI: `npm install -g @ionic/cli`.
 
-## Como preparar o banco do back-end
+## Como rodar o back-end
 Pré-requisitos: Node.js 22 ou superior e PostgreSQL.
 
 ```bash
 cd backend
 npm install
-cp .env.example .env   # editar a senha na DATABASE_URL
-npx prisma migrate deploy
-npx prisma generate
+cp .env.example .env   # editar DATABASE_URL e JWT_SECRET
+npm run db:migrate     # aplica as migrations
+npm run db:generate    # gera o cliente Prisma
+npm run seed           # cria categorias, tamanhos e usuário admin
+npm run dev            # inicia o servidor em http://localhost:3000
 ```
 
-O servidor da API ainda não foi implementado.
+Credenciais do admin criadas pelo seed:
+- E-mail: `glaci@bolosglaci.com.br`
+- Senha: `admin123`
+
+Para conectar o app ao back-end, edite `frontend/.env.local` e defina `VITE_USE_MOCKS=false`.
 
 ## Fluxo de trabalho (Git)
 - `main`: versão estável
