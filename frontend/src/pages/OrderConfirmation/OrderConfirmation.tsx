@@ -5,8 +5,10 @@ import AppButton from '../../components/AppButton';
 import InfoBox from '../../components/InfoBox';
 import InfoList, { type InfoListItem } from '../../components/InfoList';
 import PageBanner from '../../components/PageBanner';
+import { appConfig } from '../../config/appConfig';
 import { type OrderConfirmationRouteState, appRoutes } from '../../config/appRoutes';
 import { confirmationLabels, orderFieldLabels } from '../../config/labels';
+import { shareText } from '../../services/shareService';
 import { formatDate } from '../../utils/date';
 
 import './OrderConfirmation.css';
@@ -22,6 +24,10 @@ const OrderConfirmation: React.FC = () => {
 
   const { order } = routeState;
   const deliveryDate = formatDate(order.deliveryDate);
+  const handleShare = (): void => {
+    const message = confirmationLabels.shareMessage(order.orderNumber, appConfig.appName);
+    void shareText(confirmationLabels.shareTitle, message);
+  };
 
   const summaryItems: InfoListItem[] = [
     {
@@ -63,7 +69,9 @@ const OrderConfirmation: React.FC = () => {
               ))}
             </ul>
           </InfoBox>
-
+          <AppButton variant="outline" expand="block" onClick={handleShare}>
+            {confirmationLabels.share}
+          </AppButton>
           <AppButton expand="block" routerLink={appRoutes.catalog} routerDirection="root">
             {confirmationLabels.backToCatalog}
           </AppButton>

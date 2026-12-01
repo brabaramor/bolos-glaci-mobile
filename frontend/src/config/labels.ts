@@ -140,6 +140,9 @@ export const confirmationLabels = {
     'Qualquer dúvida, entre em contato conosco pelo WhatsApp',
   ],
   backToCatalog: 'Voltar ao Catálogo',
+  share: 'Compartilhar Pedido',
+  shareTitle: 'Meu pedido',
+  shareMessage: (orderNumber: number, appName: string): string => `Fiz o pedido #${orderNumber} na ${appName}!`,
 } as const;
 
 export const adminLoginLabels = {
