@@ -18,7 +18,12 @@ export function createApp() {
   const app = express();
 
   app.use(cors({
-    origin: ['http://localhost:5173', 'http://localhost:8100', 'https://localhost'],
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const allowed = ['http://localhost:5173', 'http://localhost:8100', 'https://localhost', 'capacitor://localhost'];
+      if (allowed.includes(origin)) return callback(null, true);
+      callback(new Error(`CORS: origin ${origin} not allowed`));
+    },
   }));
   app.use(express.json());
 

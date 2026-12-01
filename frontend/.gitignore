@@ -30,6 +30,10 @@ yarn-error.log*
 # Optional eslint cache
 .eslintcache
 
+# Capacitor native platforms
+/ios
+/android
+
 # Playwright
 /test-results/
 /playwright-report/

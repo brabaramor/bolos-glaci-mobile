@@ -23,11 +23,36 @@ cp .env.example .env.local   # no PowerShell: Copy-Item .env.example .env.local
 ionic serve
 ```
 
-Com `VITE_USE_MOCKS=true` (padrão do `.env.example`), o app roda sem back-end.
 Se não tiver o Ionic CLI: `npm install -g @ionic/cli`.
+
+### Modos de execução
+
+**Sem back-end (padrão):** o `.env.example` já vem com `VITE_USE_MOCKS=true`, então o app roda no navegador com dados simulados sem precisar do banco ou do servidor.
+
+**Com back-end real:** edite `frontend/.env.local` e defina:
+```
+VITE_USE_MOCKS=false
+VITE_API_BASE_URL=http://localhost:3000/api
+```
 
 ## Como rodar o back-end
 Pré-requisitos: Node.js 22 ou superior e PostgreSQL.
+
+### Instalando o PostgreSQL (Mac)
+Se ainda não tiver o PostgreSQL instalado, use o Homebrew:
+
+```bash
+brew install postgresql@16
+brew services start postgresql@16
+```
+
+Após instalar, crie o banco de dados:
+
+```bash
+createdb bolos_glaci
+```
+
+### Rodando o back-end
 
 ```bash
 cd backend

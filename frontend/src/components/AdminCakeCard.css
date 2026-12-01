@@ -6,6 +6,11 @@
   box-shadow: var(--shadow-lg);
 }
 
+.admin-cake-card .cake-image {
+  width: var(--size-cake-card-image);
+  flex: 0 0 var(--size-cake-card-image);
+}
+
 /* Hidden cakes stay in the list but look faded, so the state is clear at a glance. */
 .admin-cake-card--hidden .cake-image,
 .admin-cake-card--hidden .admin-cake-card__title,
