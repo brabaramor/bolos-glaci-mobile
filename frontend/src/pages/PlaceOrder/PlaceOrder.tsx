@@ -14,6 +14,7 @@ import { useCakeOptions } from '../../hooks/useCakeOptions';
 import { usePlaceOrder } from '../../hooks/usePlaceOrder';
 import type { Cake } from '../../models/cake';
 import type { CakeSize } from '../../models/cakeSize';
+import { vibrateOnSuccess } from '../../services/hapticsService';
 import { getMinimumDeliveryDate } from '../../utils/date';
 import {
   type OrderFormErrors,
@@ -63,9 +64,9 @@ const PlaceOrder: React.FC = () => {
 
     const order = await submitOrder(toCreateOrderInput(formValues));
     if (order) {
+      void vibrateOnSuccess();
       const routeState: OrderConfirmationRouteState = { order };
 
-      // replace: "voltar" on the confirmation must not reopen the filled form
       navigate(appRoutes.orderConfirmation, { replace: true, state: routeState });
     }
   };
